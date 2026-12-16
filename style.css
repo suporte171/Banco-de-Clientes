@@ -48,3 +48,15 @@ aside select,aside input[type=search],.sortsel{width:100%;padding:8px 10px;borde
 .pg{display:flex;gap:10px;justify-content:center;align-items:center;margin:14px 0 24px;color:var(--mut)}
 .none{text-align:center;color:var(--mut);padding:40px 0}
 @media(max-width:860px){#app{grid-template-columns:1fr;padding:12px}aside{position:static}.main{grid-template-columns:1fr}.acts{justify-content:flex-start}}
+.btn.pri{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+.tag{font-style:normal;font-size:11px;font-weight:600;background:var(--accbg);color:var(--acc);border-radius:99px;padding:1px 8px;vertical-align:middle;margin-left:6px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:22px;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(10,15,25,.55)}
+dialog h2{margin:0 0 14px;font-size:19px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fg label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+.fg .full{grid-column:1/-1}
+.fg input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#ferr{color:var(--c-sem);min-height:1.4em;margin-top:10px;font-size:14px}
+.fa{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+@media(max-width:560px){.fg{grid-template-columns:1fr}}

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Banco de clientes</title>
+<title>Carteira de clientes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="top"><h1>Banco de clientes</h1><span class="sp"></span><button class="btn" id="swap" style="display:none">Trocar planilha</button></div>
+<div class="top"><h1>Carteira de clientes</h1><span class="sp"></span><button class="btn" id="exp" style="display:none">Exportar planilha</button><button class="btn pri" id="add" style="display:none">+ Novo cliente</button><button class="btn" id="swap" style="display:none">Trocar planilha</button></div>
 <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
 
 <div id="empty">
@@ -41,6 +41,8 @@
   </main>
 </div>
 
+<dialog id="dlg" aria-labelledby="dt"><form id="frm" novalidate><h2 id="dt">Novo cliente</h2><div class="fg" id="fields"></div><div id="ferr" role="alert"></div><div class="fa"><button type="button" class="btn" id="fcancel">Cancelar</button><button type="submit" class="btn pri">Salvar cliente</button></div></form></dialog>
+<datalist id="dl-uf"></datalist><datalist id="dl-mun"></datalist><datalist id="dl-bai"></datalist>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="app.js"></script>
 </body>
