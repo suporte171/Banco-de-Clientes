@@ -5,7 +5,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const ST=['Novo','Contatado','Retornar','Sem interesse','Cliente'];
 const M={nome:/^nome$/,fant:/fantasia/,end:/^endere/,uf:/^estado$|^uf$/,mun:/^munic|^cidade/,bai:/^bairro/,ddd:/^ddd/,t1:/^(telefone|fone)( ?1)?$/,t2:/(telefone|fone) ?2/,cont:/^contato/,doc:/cnpj|cpf/,ie:/^ins/,mail:/mail/,site:/home|site/,status:/^status$/,obs:/^observa/};
 const PS=40;
-let seen={},R=[],S={},Q='',fs={uf:'',mun:'',bai:'',st:-1,tel:false,mail:false},sortBy='nome',page=0,open=new Set();
+let focusId='',seen={},R=[],S={},Q='',fs={uf:'',mun:'',bai:'',st:-1,tel:false,mail:false},sortBy='nome',page=0,open=new Set();
 try{S=JSON.parse(localStorage.getItem('carteira-v1')||'{}')}catch(e){S={}}
 function save(){try{localStorage.setItem('carteira-v1',JSON.stringify(S))}catch(e){}}
 
@@ -100,10 +100,12 @@ function render(){
     if(sortBy==='st') return stOf(a)-stOf(b)||a.nome.localeCompare(b.nome,'pt');
     return (a[sortBy]||'').localeCompare(b[sortBy]||'','pt',{numeric:true})||a.nome.localeCompare(b.nome,'pt');
   });
+  if(focusId){const ix=L.findIndex(r=>r.id===focusId);if(ix>=0) page=Math.floor(ix/PS)}
   const pages=Math.max(1,Math.ceil(L.length/PS)); if(page>=pages) page=pages-1;
   $('#count').textContent=L.length.toLocaleString('pt-BR')+' de '+R.length.toLocaleString('pt-BR')+' clientes';
   $('#list').innerHTML=L.length?L.slice(page*PS,page*PS+PS).map(row).join(''):'<div class="none">Nenhum cliente com esses filtros.</div>';
   $('#pg').innerHTML=pages>1?'<button class="btn" data-pg="-1"'+(page===0?' disabled':'')+'>Anterior</button><span>Página '+(page+1)+' de '+pages+'</span><button class="btn" data-pg="1"'+(page>=pages-1?' disabled':'')+'>Próxima</button>':'';
+  if(focusId){const el=[...document.querySelectorAll('.row')].find(x=>x.dataset.id===focusId);if(el){el.classList.add('flash');el.scrollIntoView({block:'center'})}focusId=''}
 }
 function siteUrl(s){s=s.trim();if(!s) return '';if(/^https?:\/\//i.test(s)) return s;return /^[\w.-]+\.[a-z]{2,}/i.test(s)?'https://'+s:''}
 function row(r){
@@ -162,19 +164,24 @@ document.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.file
 const FIELDS=[['nome','Nome *','full'],['fant','Nome fantasia'],['doc','CNPJ/CPF'],['ie','Inscrição estadual'],['end','Endereço','full'],['uf','Estado (UF)','','dl-uf'],['mun','Município','','dl-mun'],['bai','Bairro','','dl-bai'],['ddd','DDD'],['t1','Telefone'],['t2','Telefone 2'],['cont','Contato'],['mail','E-mail'],['site','Site']];
 const frm=$('#frm');let editing=null;
 $('#fields').innerHTML=FIELDS.map(f=>'<label'+(f[2]==='full'?' class="full"':'')+'>'+f[1]+'<input name="'+f[0]+'"'+(f[3]?' list="'+f[3]+'"':'')+(f[0]==='uf'?' maxlength="2"':'')+(['ddd','t1','t2'].includes(f[0])?' inputmode="tel"':'')+' autocomplete="off"></label>').join('');
-function openForm(r){
-  editing=r||null;
-  $('#dt').textContent=r?'Editar cadastro':'Novo cliente';
-  $('#ferr').textContent='';
-  FIELDS.forEach(f=>frm.elements[f[0]].value=r?(r.raw[f[0]]||''):'');
+function fillDL(){
   ['uf','mun','bai'].forEach(k=>{
     const vals=[...new Set(R.map(x=>x[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt')).slice(0,500);
     $('#dl-'+k).innerHTML=vals.map(x=>'<option value="'+esc(x)+'">').join('');
   });
+}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),3000)}
+function openForm(r){
+  editing=r||null;
+  $('#dt').textContent=r?'Editar cadastro':'Novo cliente';
+  $('#ferr').textContent='';$('#ferr').className='';
+  FIELDS.forEach(f=>frm.elements[f[0]].value=r?(r.raw[f[0]]||''):'');
+  fillDL();
+  $('#fmore').hidden=!!r;
   $('#dlg').showModal();frm.elements.nome.focus();
 }
 frm.onsubmit=e=>{
-  e.preventDefault();
+  e.preventDefault();$('#ferr').className='';
   const v={_id:editing?editing.id:'n'+Date.now()};
   FIELDS.forEach(f=>v[f[0]]=frm.elements[f[0]].value.trim());
   if(!v.nome){$('#ferr').textContent='Informe o nome do cliente.';return}
@@ -182,11 +189,19 @@ frm.onsubmit=e=>{
   if(dup){$('#ferr').textContent='Já existe um cliente com este CNPJ/CPF: '+dup.nome+'.';return}
   const o=mk(v,R.length);
   if(editing) R[R.indexOf(editing)]=o; else R.push(o);
-  saveNew();open.add(o.id);
+  saveNew();
+  if(!editing&&e.submitter&&e.submitter.dataset.more){
+    FIELDS.forEach(f=>frm.elements[f[0]].value='');
+    fillDL();render();
+    $('#ferr').className='ok';$('#ferr').textContent='Salvo: '+v.nome+'. Pode cadastrar o próximo.';
+    frm.elements.nome.focus();
+    return;
+  }
   $('#dlg').close();
-  fs={uf:'',mun:'',bai:'',st:-1,tel:false,mail:false};Q=norm(v.nome);
-  $('#q').value=v.nome;$('#ftel').checked=false;$('#fmail').checked=false;
-  page=0;render();
+  fs={uf:'',mun:'',bai:'',st:-1,tel:false,mail:false};Q='';
+  $('#q').value='';$('#ftel').checked=false;$('#fmail').checked=false;
+  open.add(o.id);focusId=o.id;render();
+  toast('Cliente salvo: '+v.nome);
 };
 $('#add').onclick=()=>openForm();
 $('#fcancel').onclick=()=>$('#dlg').close();

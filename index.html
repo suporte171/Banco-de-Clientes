@@ -41,7 +41,8 @@
   </main>
 </div>
 
-<dialog id="dlg" aria-labelledby="dt"><form id="frm" novalidate><h2 id="dt">Novo cliente</h2><div class="fg" id="fields"></div><div id="ferr" role="alert"></div><div class="fa"><button type="button" class="btn" id="fcancel">Cancelar</button><button type="submit" class="btn pri">Salvar cliente</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="frm" novalidate><h2 id="dt">Novo cliente</h2><div class="fg" id="fields"></div><div id="ferr" role="alert"></div><div class="fa"><button type="button" class="btn" id="fcancel">Cancelar</button><button type="submit" class="btn pri">Salvar cliente</button><button type="submit" class="btn" id="fmore" data-more="1">Salvar e cadastrar outro</button></div></form></dialog>
 <datalist id="dl-uf"></datalist><datalist id="dl-mun"></datalist><datalist id="dl-bai"></datalist>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="app.js"></script>

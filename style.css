@@ -60,3 +60,9 @@ dialog h2{margin:0 0 14px;font-size:19px}
 #ferr{color:var(--c-sem);min-height:1.4em;margin-top:10px;font-size:14px}
 .fa{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 @media(max-width:560px){.fg{grid-template-columns:1fr}}
+#ferr.ok{color:var(--c-cliente)}
+.row.flash{animation:fl 1.8s ease-out}
+@keyframes fl{from{background:var(--accbg)}to{background:var(--card)}}
+@media (prefers-reduced-motion:reduce){.row.flash{animation:none}}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw}
+#toast.show{opacity:1}
