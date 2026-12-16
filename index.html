@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carteira de clientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top"><h1>Carteira de clientes</h1><span class="sp"></span><button class="btn" id="swap" style="display:none">Trocar planilha</button></div>
+<input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+
+<div id="empty">
+  <div class="drop" id="drop" tabindex="0" role="button">
+    <h2>Arraste sua planilha aqui</h2>
+    <p>ou clique para escolher o arquivo .xlsx</p>
+  </div>
+  <div id="msg" role="alert"></div>
+  <p class="cols">Colunas reconhecidas: Nome, N Fantasia, Endereco, Estado, Municipio, Bairro, DDD, Telefone, Telefone 2, Contato, CNPJ/CPF, Ins. Estad., E-Mail e Home-Page. A planilha é lida no seu navegador e não é enviada a lugar nenhum.</p>
+</div>
+
+<div id="app">
+  <aside>
+    <label>Buscar<input type="search" id="q" placeholder="Nome, telefone, CNPJ, bairro…"></label>
+    <label>Estado<select id="uf"></select></label>
+    <label>Município<select id="mun"></select></label>
+    <label>Bairro<select id="bai"></select></label>
+    <label class="chk"><input type="checkbox" id="ftel"> Só com telefone</label>
+    <label class="chk"><input type="checkbox" id="fmail"> Só com e-mail</label>
+    <button class="btn" id="clear">Limpar filtros</button>
+  </aside>
+  <main>
+    <div class="chips" id="chips"></div>
+    <div class="bar"><span id="count"></span>
+      <label>Ordenar por <select class="sortsel" id="sort"><option value="nome">Nome</option><option value="mun">Município</option><option value="bai">Bairro</option><option value="st">Status</option></select></label>
+    </div>
+    <div id="list"></div>
+    <div class="pg" id="pg"></div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
